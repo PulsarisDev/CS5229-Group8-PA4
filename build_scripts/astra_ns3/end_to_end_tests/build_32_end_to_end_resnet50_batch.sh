@@ -46,6 +46,7 @@ NETWORK_CONFIG_NAMES=( \
   "4_4_32_solution" \
 )
 
+OUTPUT_DIR="${NS3_DIR:?}"/scratch/output/
 RUNNING_LOG="${NS3_DIR:?}"/scratch/output/running_log.txt
 
 # Experiment seeds
@@ -94,6 +95,7 @@ function run_experiment {
         # create the file and add header
         # if output directory does not exist, create it
         if [ ! -d "$OUTPUT_DIR" ]; then
+            echo "Output directory not found, creating it..."
             mkdir -p "$OUTPUT_DIR"
         fi
         # if running log file does not exist, create it

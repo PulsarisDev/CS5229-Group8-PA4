@@ -46,6 +46,7 @@ NETWORK_CONFIG_NAMES=( \
   "4_4_128_solution" \
 )
 
+OUTPUT_DIR="${NS3_DIR:?}"/scratch/output/
 RUNNING_LOG="${NS3_DIR:?}"/scratch/output/running_log.txt
 
 # Experiment seeds
@@ -91,8 +92,18 @@ function run_experiment {
     # If running log file not found, create it
     if [ ! -f "$RUNNING_LOG" ]; then
         echo "Running log file not found, creating it..."
+        # create the file and add header
+        # if output directory does not exist, create it
+        if [ ! -d "$OUTPUT_DIR" ]; then
+            mkdir -p "$OUTPUT_DIR"
+        fi
+        # if running log file does not exist, create it
+        if [ ! -f "$RUNNING_LOG" ]; then
+            touch "$RUNNING_LOG"
+        fi
         echo "Timestamp, workload, system, topology, network, seed" > "$RUNNING_LOG"
     fi
+
 
     echo "Running:"
     echo "  workload=$workload_cfg, "

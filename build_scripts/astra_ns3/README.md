@@ -4,8 +4,15 @@ This folder contains the scripts to run the tests.
 They are designed to be able to run batched tests with different settings.
 
 - under the `end_to_end_tests` folder, the scripts run simulated ML training jobs
+    - For Resnet50 workload under 32 nodes or 128 nodes: `build_32_end_to_end_resnet50_batch.sh` and `build_128_end_to_end_resnet50_batch.sh`
+    - For VGG16 workload under 32 nodes or 128 nodes: `build_32_end_to_end_vgg16_batch.sh` and `build_128_end_to_end_vgg16_batch.sh`
 - under the `microbenchmarks` folder, the scripts run individual operations 
+    - Under 32 nodes: `build_32_allreduce_batch.sh`
+    - Under 64 nodes: `build_64_allreduce_batch.sh`
+    - Under 128 nodes: `build_128_allreduce_batch.sh`
 - there is a `build_onesend.sh` script, which is for debugging purpose, just in case you need it
+
+For the detailed workload settings, please refer to the comments in each script, you can decide what workload/settings you want to run by modifying the corresponding arrays in the scripts.
 
 ### For evaluation
 During evaluation, the microbenchmark tests are more important, because they can show the performance of individual operations, which can help identify the bottlenecks.
@@ -19,18 +26,22 @@ During our validation of performance, we will only run the microbenchmark tests,
 To run a script, you can just run it in the terminal, for example:
 (Assume you are under `/app/astra-sim`)
 ```bash
-// To compile:
+# To compile:
 ./build_scripts/astra_ns3/end_to_end_tests/build_32_end_to_end_resnet50_batch.sh -c
-// or
+# or
 ./build_scripts/astra_ns3/end_to_end_tests/build_32_end_to_end_resnet50_batch.sh --compile
 
-// To run:
+# To run:
 ./build_scripts/astra_ns3/end_to_end_tests/build_32_end_to_end_resnet50_batch.sh -r
-// or
+# or
 ./build_scripts/astra_ns3/end_to_end_tests/build_32_end_to_end_resnet50_batch.sh --run
 
-// To clean the compiled files:
+# To clean the compiled files:
 ./build_scripts/astra_ns3/end_to_end_tests/build_32_end_to_end_resnet50_batch.sh --clean
+# Clean will remove the compiled files, but will not remove your output records. 
+
+# If you repeatedly run the same workload, the output will be overwritten by latest run. 
+# Please be careful, backup your results if needed.
 ```
 
 The scripts are designed to run the tests one by one.

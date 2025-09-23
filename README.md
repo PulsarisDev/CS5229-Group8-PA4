@@ -49,7 +49,28 @@ Unfortunately, we have not been able to resolve this issue, as it originates fro
 
 7. In the container, you can navigate to the `/app/astra-sim` directory, where you can find all the code and scripts.
 
-8. To run the experiments, please find the scripts under `build_scripts/astra_ns3/` directory. You can refer to the instructions in the `README.md` file under that directory.
+8. To run the experiments, please find the scripts under `build_scripts/astra_ns3/` directory. You can refer to the instructions in the `README.md` file under that directory. (Please note that if you re-run the same experiment, the output will be overwritten by the latest run. Please be careful, backup your results if needed.)
+
+9. After running the experiments, you can find the output files under `extern/network_backend/ns-3/scratch/output/` directory. For the detailed explanation of the output files, please refer to the `extern/network_backend/ns-3/scratch/output_document/` directory.
+
+### Overall workflow
+Since the project involves a lot of things to track, in case you get lost, here is a brief overview of the workflow:
+
+1. Set up the environment, make sure the baseline is running.
+
+2. Observe the baseline performance, base on the results in output directory, think about the potential problems.
+
+3. Base on the problems, do some checking to make sure your problem really exists. (e.g. check the queue occupancy, link utilization, etc.)
+
+4. After confirming the problem, think about the potential solutions, and implement them.
+
+5. When you implement a solution, think about what category of the solution it is, find the corresponding files we mentioned below, and modify them. (Other files are also allowed to be modified, but please do not break the fundamental assumptions on infrastructure, e.g. link speed, topology, etc.)
+
+6. After implementing the solution, run experiments to see if it works. When you do testing, remember to check: config files, build scripts, output files, etc, to make sure everything is correctly set up, and the evaluation is fair.
+
+7. Base on the results, do more analysis, see is the problem really solved, or if there are any new problems.
+
+8. When you finalize your solution and experiment results, prepare your report. Don't forget to include enough visualizations to make your report more convincing.
 
 ### Tricks to use smoothly
 

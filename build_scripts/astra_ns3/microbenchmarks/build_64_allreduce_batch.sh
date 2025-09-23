@@ -64,6 +64,7 @@ NETWORK_CONFIG_NAMES=( \
   "4_4_64_solution" \
 )
 
+OUTPUT_DIR="${NS3_DIR:?}"/scratch/output/
 RUNNING_LOG="${NS3_DIR:?}"/scratch/output/running_log.txt
 
 # Experiment seeds
