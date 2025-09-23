@@ -5,9 +5,9 @@ This repository contains the code for the CS5229 NS3 Programming Assignment, whi
 ## Getting Started
 To run this project, we recommend using Docker to set up the environment. You can find the Dockerfile in the root directory of this repository.
 
-Please make sure you have Docker installed on your machine. 
+Please ensure that Docker is installed on your machine. 
 
-It should be workable on Linux, MacOS, and Windows. But please note that the Desktop version of Docker may not work stably on Linux and Windows, so we recommend just use the command line version. (You may need to learn some basic Docker commands first, if you are not familiar with it.)
+It should be workable on Linux, MacOS, and Windows. However, please note that the Desktop version of Docker may not function stably on Linux and Windows, so we recommend using the command-line version instead. (You may need to learn some basic Docker commands first if you are not familiar with it.)
 
 ### One Known Issue
 The Astra-sim project has a known issue affecting *End-to-End* tests (workloads with ML training jobs).
@@ -30,7 +30,7 @@ Unfortunately, we have not been able to resolve this issue, as it originates fro
 
 2. Navigate to the project directory.
 
-3. Build the docker image is very simple, just run the following command in the terminal:
+3. Build the Docker image is very simple, just run the following command in the terminal:
    ```bash
    docker build -t cs5229-astra-sim .
    ```
@@ -58,17 +58,17 @@ Since the project involves a lot of things to track, in case you get lost, here 
 
 1. Set up the environment, make sure the baseline is running.
 
-2. Observe the baseline performance, base on the results in output directory, think about the potential problems.
+2. Observe the baseline performance, based on the results in the output directory, and think about the potential problems.
 
-3. Base on the problems, do some checking to make sure your problem really exists. (e.g. check the queue occupancy, link utilization, etc.)
+3. Based on the problems, do some checking to make sure your problem really exists. (e.g. check the queue occupancy, link utilization, etc.)
 
-4. After confirming the problem, think about the potential solutions, and implement them.
+4. After confirming the problem, think about the potential solutions and implement them.
 
 5. When you implement a solution, think about what category of the solution it is, find the corresponding files we mentioned below, and modify them. (Other files are also allowed to be modified, but please do not break the fundamental assumptions on infrastructure, e.g. link speed, topology, etc.)
 
 6. After implementing the solution, run experiments to see if it works. When you do testing, remember to check: config files, build scripts, output files, etc, to make sure everything is correctly set up, and the evaluation is fair.
 
-7. Base on the results, do more analysis, see is the problem really solved, or if there are any new problems.
+7. Based on the results, do more analysis, see if the problem has really been solved, or if there are any new problems.
 
 8. When you finalize your solution and experiment results, prepare your report. Don't forget to include enough visualizations to make your report more convincing.
 
@@ -77,11 +77,11 @@ Since the project involves a lot of things to track, in case you get lost, here 
 We understand that a nice IDE can greatly enhance productivity. 
 You can use Visual Studio Code with the Remote - Containers extension to develop inside the Docker container. This allows you to leverage the powerful features of VSCode while working within the containerized environment.
 
-When the container is running, open VScode, and use the "Remote - Containers: Attach to Running Container..." command from the Command Palette (Ctrl+Shift+P) to connect to the `cs5229-astra-sim` container.
+When the container is running, open VS Code, and use the "Remote - Containers: Attach to Running Container..." command from the Command Palette (Ctrl+Shift+P) to connect to the `cs5229-astra-sim` container.
 
-Inside the container, you can open the folder `/app/astra-sim` to access the project files. You can also open a terminal in VSCode, which will be inside the container.
+Inside the container, you can open the folder `/app/astra-sim` to access the project files. You can also open a terminal in VS Code, which will be inside the container.
 
-The project is based on Cmake, but since NS3 is quite heavy and not organized in a standard way, we found the Cmake extension cannot work properly. So you can just use the terminal to build and run the code.
+The project is based on CMake, but since NS3 is quite heavy and not organized in a standard way, we found that the CMake extension cannot work properly. So you can just use the terminal to build and run the code.
 
 ### Codes that you can edit
 
@@ -95,13 +95,13 @@ The network functions you can edit, and the corresponding files are listed below
 
 - Switch-side Congestion Control (e.g. ECN): `src/point-to-point/model/switch-mmu.*`
 
-- Queue Management / Scheduling Algorithm: `src/network/utils/broadcom-egress-queue.*` (Note this one is in different location)
+- Queue Management / Scheduling Algorithm: `src/network/utils/broadcom-egress-queue.*` (Note this one is in a different location)
 
-Please note that these are recommendations, if your solution involves modifying other files, that's perfectly fine as well, as long as do not break the fundamental assumptions on infrastructure (e.g. link speed, topology, etc.)
+Please note that these are recommendations, if your solution involves modifying other files, that's perfectly fine as well, as long as you do not break the fundamental assumptions on infrastructure (e.g. link speed, topology, etc).
 
 The configuration files are under `extern/ns-3/scratch/config/`. You can add your own configuration files here, and modify the scripts under `build_scripts/astra_ns3/` to run your experiments.
 
-Note on parameter tuning: You can modify the parameters in the configuration files. However, please note that in the report, you should clearly state which parameters you have modified, and why. And make sure you are doing a **fair comparison**. For example, if you are comparing two load balancing algorithms, make sure the network topology and other parameters are the same. Only fair comparison can lead to meaningful conclusions.
+Note on parameter tuning: You can modify the parameters in the configuration files. However, please note that in the report, you should clearly state which parameters you have modified and why. And make sure you are doing a **fair comparison**. For example, if you are comparing two load balancing algorithms, make sure the network topology and other parameters are the same. Only a fair comparison can lead to meaningful conclusions.
 
 ### Other codes
 
@@ -109,7 +109,7 @@ Note on parameter tuning: You can modify the parameters in the configuration fil
 
 2. The main function is defined in `astra-sim/network_frontend/AstraSimNetwork.cc`.
 
-3. The Astra-sim's folder `astra-sim/` contains how the workload is compiled and executed. Since this part is the fundamental assumption of workload, do not modify it. 
+3. The Astra-sim's folder `astra-sim/` contains how the workload is compiled and executed. Since this part is the fundamental assumption of the workload, do not modify it. 
 
 4. `src/point-to-point/model/rdma-*` contains the RDMA model in NS3, which is used to simulate the RDMA communication. You can refer to it if you want to understand how RDMA works.
 
