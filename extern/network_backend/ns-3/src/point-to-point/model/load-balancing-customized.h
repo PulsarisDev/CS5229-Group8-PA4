@@ -27,6 +27,8 @@
 #include <queue>
 #include <unordered_map>
 #include <vector>
+#include <random>
+#include <chrono>
 
 #include "ns3/address.h"
 #include "ns3/callback.h"
@@ -105,6 +107,15 @@ class CustomizedLoadBalancing : public Object {
    // topology parameters
     bool m_isToR;          // is ToR (leaf)
     uint32_t m_switch_id;  // switch's nodeID
+
+    /*----Customization----*/
+    // P2C related
+    std::unordered_map<uint32_t, uint64_t> m_portLoad; // {outPort: total bytes sent}
+    std::mt19937 m_rng;
+    // Flowlet related
+    Time m_flowletTimeout;
+    std::unordered_map<uint64_t, std::pair<uint32_t, Time>> m_flowletTracker; // {flowKey: {pathID, lastPacketTime}}
+    /*-----------*/
 };
 
 }  // namespace ns3

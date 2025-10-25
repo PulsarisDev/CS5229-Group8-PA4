@@ -39,6 +39,9 @@ namespace ns3 {
 CustomizedLoadBalancing::CustomizedLoadBalancing() {
     m_isToR = false;
     m_switch_id = (uint32_t)-1;
+
+    m_flowletTimeout = Time(10000);
+    m_rng.seed(std::chrono::steady_clock::now().time_since_epoch().count());
 }
 
 // it defines flowlet's 64bit key (order does not matter)
@@ -226,10 +229,73 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
 
     assert(ch.l3Prot == 0x11 && "Only supports UDP data packets");
     
-    // The baseline ECMP
-    uint32_t outPort = GetOutPortFromPath(HashBasedRoutingPath(p, ch), 0);
+    // --- START P2C LOGIC ---
+
+    uint32_t chosenOutPort;
+
+    // 1. Get a unique key for this flow
+    uint64_t flowKey = GetFlowKey(ch.sip, ch.dip, ch.udp.sport, ch.udp.dport);
+
+    // 2. Check if this is a "hot" flowlet
+    auto it = m_flowletTracker.find(flowKey);
+    if (it != m_flowletTracker.end() && (now - it->second.second) < m_flowletTimeout)
+    {
+        // --- HOT FLOWLET ---
+        // This flowlet is active. Force packet to the same path.
+        chosenOutPort = it->second.first; // Get the port used last time
+        it->second.second = now;          // Update the last seen time
+    }
+    else
+    {
+        // --- COLD FLOWLET (OR NEW FLOW) ---
+        // Flowlet is new or timed out. Run P2C to pick a new path.
+
+        // a. Get all possible next hop paths
+        auto entry = m_dstIPRouting.find(ch.dip);
+        if (entry == m_dstIPRouting.end()) {
+            std::cout << "[ERROR] Sw(" << m_switch_id << ")," << PARSE_FIVE_TUPLE(ch)
+                      << "Cannot find routing entry for dstToRId:" << ch.dip << std::endl;
+            assert(false && "Cannot find routing entry");
+        }
+        auto &nexthops = entry->second; 
+
+        // b. If only one path, just use it (no choice)
+        if (nexthops.size() <= 1) {
+            uint32_t pathID = nexthops[0];
+            chosenOutPort = GetOutPortFromPath(pathID, 0);
+        } 
+        // c. Power of Two Choices
+        else {
+            std::uniform_int_distribution<size_t> dist(0, nexthops.size() - 1);
+            
+            size_t idx1 = dist(m_rng);
+            size_t idx2;
+            do {
+                idx2 = dist(m_rng);
+            } while (idx1 == idx2);
+
+            uint32_t outPort1 = GetOutPortFromPath(nexthops[idx1], 0);
+            uint32_t outPort2 = GetOutPortFromPath(nexthops[idx2], 0);
+
+            uint64_t load1 = (m_portLoad.count(outPort1) ? m_portLoad[outPort1] : 0);
+            uint64_t load2 = (m_portLoad.count(outPort2) ? m_portLoad[outPort2] : 0);
+
+            if (load1 <= load2) {
+                chosenOutPort = outPort1;
+            } else {
+                chosenOutPort = outPort2;
+            }
+        }
+        
+        // d. Store this new decision in the tracker
+        m_flowletTracker[flowKey] = {chosenOutPort, now};
+    }
+
+    // 3. Update the load for the chosen port
+    m_portLoad[chosenOutPort] += p->GetSize();
     
-    DoSwitchSend(p, ch, outPort, ch.udp.pg);
+    // 4. Send the packet
+    DoSwitchSend(p, ch, chosenOutPort, ch.udp.pg);
     return;
 }
 

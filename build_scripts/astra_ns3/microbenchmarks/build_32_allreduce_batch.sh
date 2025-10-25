@@ -11,19 +11,19 @@ MEMORY="${SCRIPT_DIR:?}"/../../inputs/remote_memory/analytical/no_memory_expansi
 # for quick test, you can comment out some workloads, 
 # but for evaluation, please do comprehensive tests for convincing results
 WORKLOADS=( \
-  ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_8mb_1pass/allreduce" \
+  # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_8mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_16mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_32mb_1pass/allreduce" \
-  # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_64mb_1pass/allreduce" \
+  ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_64mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_128mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce32_2d_256mb_1pass/allreduce" \
 )
 
 WORKLOAD_NAMES=( \
-  "allreduce_2d_1pass_8mb_32nodes" \
+  # "allreduce_2d_1pass_8mb_32nodes" \
   # "allreduce_2d_1pass_16mb_32nodes" \
   # "allreduce_2d_1pass_32mb_32nodes" \
-  # "allreduce_2d_1pass_64mb_32nodes" \
+  "allreduce_2d_1pass_64mb_32nodes" \
   # "allreduce_2d_1pass_128mb_32nodes" \
   # "allreduce_2d_1pass_256mb_32nodes" \
 )
