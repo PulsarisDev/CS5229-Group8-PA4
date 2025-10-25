@@ -551,6 +551,12 @@ namespace ns3 {
 		return m_channel;
 	}
 
+	Ptr<BEgressQueue>
+		QbbNetDevice::GetQueue() const
+	{
+    	return m_queue;
+	}
+
    bool QbbNetDevice::IsQbb(void) const{
 	   return true;
    }

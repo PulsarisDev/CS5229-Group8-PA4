@@ -1207,6 +1207,19 @@ void SetupNetwork(void (*qp_finish)(FILE*, Ptr<RdmaQueuePair>), std::string work
     NS_LOG_INFO("Finish Setting switches.");
     std::cout << "Finish Setting switches." << std::endl;
 
+    // --- ADD THIS ---
+    NS_LOG_INFO("Registering device queues with load balancers.");
+    std::cout << "Registering device queues with load balancers." << std::endl;
+    for (uint32_t i = 0; i < node_num; i++) {
+        if (n.Get(i)->GetNodeType() == 1) {
+            Ptr<SwitchNode> sw = DynamicCast<SwitchNode>(n.Get(i));
+            sw->RegisterDeviceQueues();
+        }
+    }
+    NS_LOG_INFO("Finish registering device queues.");
+    std::cout << "Finish registering device queues." << std::endl;
+    // --- END ADD ---
+
     FILE* fct_output = fopen(fct_output_file.c_str(), "w");
     NS_LOG_INFO("NOTE: RDMA is enabled.");
     std::cout << "RDMA is enabled, setting up" << std::endl;

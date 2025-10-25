@@ -30,6 +30,8 @@
 #include <random>
 #include <chrono>
 
+#include "ns3/queue.h"
+#include "ns3/queue-disc.h"
 #include "ns3/address.h"
 #include "ns3/callback.h"
 #include "ns3/event-id.h"
@@ -94,6 +96,11 @@ class CustomizedLoadBalancing : public Object {
         SwitchSendToDevCallback switchSendToDevCallback);  // set callback
     /*-----------*/
 
+    /**
+     * @brief Called from SwitchNode to register an output port's queue.
+     */
+    void AddQueue(uint32_t outPort, Ptr<QueueBase> queue);
+
     uint32_t GetOutPortFromPath(const uint32_t& path, const uint32_t& hopCount);
 
     uint32_t HashBasedRoutingPath(Ptr<Packet> p, CustomHeader ch);
@@ -110,11 +117,11 @@ class CustomizedLoadBalancing : public Object {
 
     /*----Customization----*/
     // P2C related
-    std::unordered_map<uint32_t, uint64_t> m_portLoad; // {outPort: total bytes sent}
     std::mt19937 m_rng;
     // Flowlet related
     Time m_flowletTimeout;
     std::unordered_map<uint64_t, std::pair<uint32_t, Time>> m_flowletTracker; // {flowKey: {pathID, lastPacketTime}}
+    std::unordered_map<uint32_t, Ptr<QueueBase>> m_outputQueues; // {outPort: Ptr to the actual output queue}
     /*-----------*/
 };
 

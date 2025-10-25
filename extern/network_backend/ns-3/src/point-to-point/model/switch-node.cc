@@ -180,6 +180,20 @@ void SwitchNode::ClearTable(){
 	m_rtTable.clear();
 }
 
+void SwitchNode::RegisterDeviceQueues(){
+    for (uint32_t i = 0; i < GetNDevices(); ++i){
+        Ptr<QbbNetDevice> qbbDev = DynamicCast<QbbNetDevice>(GetDevice(i));
+        if (qbbDev){
+            uint32_t outPort = qbbDev->GetIfIndex();
+
+            // GetQueue() returns a Ptr<BEgressQueue>
+            // This is compatible with Ptr<QueueBase>
+            m_mmu->m_customizedLoadBalancing.AddQueue(outPort, qbbDev->GetQueue());
+            m_mmu->m_ecmpLoadBalancing.AddQueue(outPort, qbbDev->GetQueue());
+        }
+    }
+}
+
 void SwitchNode::SwitchNotifyDequeue(uint32_t ifIndex, uint32_t qIndex, Ptr<Packet> p){
 	FlowIdTag t;
 	p->PeekPacketTag(t);

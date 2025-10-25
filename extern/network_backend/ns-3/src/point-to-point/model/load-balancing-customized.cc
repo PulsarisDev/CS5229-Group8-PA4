@@ -120,6 +120,14 @@ void CustomizedLoadBalancing::DoSwitchSend(Ptr<Packet> p, CustomHeader& ch, uint
     m_switchSendCallback(p, ch, outDev, qIndex);
 }
 
+void CustomizedLoadBalancing::AddQueue(uint32_t outPort, Ptr<QueueBase> queue) {
+    if (queue) {
+        m_outputQueues[outPort] = queue;
+    } else {
+        NS_LOG_WARN("Switch(" << m_switch_id << "): AddQueue received null queue for port " << outPort);
+    }
+}
+
 uint32_t CustomizedLoadBalancing::GetOutPortFromPath(const uint32_t& path, const uint32_t& hopCount) {
     return ((uint8_t*)&path)[hopCount];
 }
@@ -229,7 +237,7 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
 
     assert(ch.l3Prot == 0x11 && "Only supports UDP data packets");
     
-    // --- START P2C LOGIC ---
+    // --- START: MODIFIED FLOWLET + JSQ LOGIC ---
 
     uint32_t chosenOutPort;
 
@@ -241,14 +249,14 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
     if (it != m_flowletTracker.end() && (now - it->second.second) < m_flowletTimeout)
     {
         // --- HOT FLOWLET ---
-        // This flowlet is active. Force packet to the same path.
+        // Flowlet is active. Force packet to the same path to prevent reordering.
         chosenOutPort = it->second.first; // Get the port used last time
         it->second.second = now;          // Update the last seen time
     }
     else
     {
         // --- COLD FLOWLET (OR NEW FLOW) ---
-        // Flowlet is new or timed out. Run P2C to pick a new path.
+        // Flowlet is new or timed out. Run P2C-JSQ to pick a new path.
 
         // a. Get all possible next hop paths
         auto entry = m_dstIPRouting.find(ch.dip);
@@ -261,10 +269,13 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
 
         // b. If only one path, just use it (no choice)
         if (nexthops.size() <= 1) {
-            uint32_t pathID = nexthops[0];
+            uint32_t pathID = (nexthops.empty() ? 0 : nexthops[0]); // Handle empty case
+            if (pathID == 0 && !nexthops.empty()) {
+                 NS_LOG_WARN("PathID is 0, this might be an error.");
+            }
             chosenOutPort = GetOutPortFromPath(pathID, 0);
         } 
-        // c. Power of Two Choices
+        // c. Power of Two Choices (JSQ variant)
         else {
             std::uniform_int_distribution<size_t> dist(0, nexthops.size() - 1);
             
@@ -277,10 +288,26 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
             uint32_t outPort1 = GetOutPortFromPath(nexthops[idx1], 0);
             uint32_t outPort2 = GetOutPortFromPath(nexthops[idx2], 0);
 
-            uint64_t load1 = (m_portLoad.count(outPort1) ? m_portLoad[outPort1] : 0);
-            uint64_t load2 = (m_portLoad.count(outPort2) ? m_portLoad[outPort2] : 0);
+            // Get the *current* queue length in bytes
+            uint64_t qLen1 = 0;
+            uint64_t qLen2 = 0;
 
-            if (load1 <= load2) {
+            if (m_outputQueues.count(outPort1)) {
+                // GetValue() returns the size in bytes or packets, 
+                // depending on the queue mode. Assume bytes.
+                qLen1 = m_outputQueues[outPort1]->GetCurrentSize().GetValue();
+            } else {
+                NS_LOG_WARN("Switch(" << m_switch_id << "): No queue registered for port " << outPort1);
+            }
+            
+            if (m_outputQueues.count(outPort2)) {
+                qLen2 = m_outputQueues[outPort2]->GetCurrentSize().GetValue();
+            } else {
+                NS_LOG_WARN("Switch(" << m_switch_id << "): No queue registered for port " << outPort2);
+            }
+
+            // Choose the port with the lesser queue length
+            if (qLen1 <= qLen2) {
                 chosenOutPort = outPort1;
             } else {
                 chosenOutPort = outPort2;
@@ -290,13 +317,12 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
         // d. Store this new decision in the tracker
         m_flowletTracker[flowKey] = {chosenOutPort, now};
     }
-
-    // 3. Update the load for the chosen port
-    m_portLoad[chosenOutPort] += p->GetSize();
     
     // 4. Send the packet
     DoSwitchSend(p, ch, chosenOutPort, ch.udp.pg);
     return;
+    
+    // --- END: MODIFIED FLOWLET + JSQ LOGIC ---
 }
 
 }  // namespace ns3
