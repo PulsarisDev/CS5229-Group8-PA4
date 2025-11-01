@@ -40,7 +40,7 @@ CustomizedLoadBalancing::CustomizedLoadBalancing() {
     m_isToR = false;
     m_switch_id = (uint32_t)-1;
 
-    m_flowletTimeout = Time(10000);
+    m_flowletTimeout = Time(12000);
     m_rng.seed(std::chrono::steady_clock::now().time_since_epoch().count());
 }
 
@@ -275,43 +275,37 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
             }
             chosenOutPort = GetOutPortFromPath(pathID, 0);
         } 
-        // c. Power of Two Choices (JSQ variant)
+
+        // c. Full Join-the-Shortest-Queue (JSQ)
         else {
-            std::uniform_int_distribution<size_t> dist(0, nexthops.size() - 1);
+            uint64_t minQLen = UINT64_MAX; // Use max value to start
             
-            size_t idx1 = dist(m_rng);
-            size_t idx2;
-            do {
-                idx2 = dist(m_rng);
-            } while (idx1 == idx2);
+            // Set a default in case all ports are bad or unregistered
+            chosenOutPort = GetOutPortFromPath(nexthops[0], 0); 
 
-            uint32_t outPort1 = GetOutPortFromPath(nexthops[idx1], 0);
-            uint32_t outPort2 = GetOutPortFromPath(nexthops[idx2], 0);
+            // Iterate through ALL available next-hop paths
+            for (const uint32_t& pathID : nexthops) {
+                
+                uint32_t currentOutPort = GetOutPortFromPath(pathID, 0);
+                uint64_t currentQLen = 0;
 
-            // Get the *current* queue length in bytes
-            uint64_t qLen1 = 0;
-            uint64_t qLen2 = 0;
+                // Check if we have a valid queue pointer for this port
+                if (m_outputQueues.count(currentOutPort)) {
+                    currentQLen = m_outputQueues[currentOutPort]->GetCurrentSize().GetValue();
+                } else {
+                    // This port's queue wasn't registered. Treat it as infinitely long
+                    // so we don't choose it.
+                    NS_LOG_WARN("Switch(" << m_switch_id << "): No queue registered for port " << currentOutPort);
+                    currentQLen = UINT64_MAX;
+                }
 
-            if (m_outputQueues.count(outPort1)) {
-                // GetValue() returns the size in bytes or packets, 
-                // depending on the queue mode. Assume bytes.
-                qLen1 = m_outputQueues[outPort1]->GetCurrentSize().GetValue();
-            } else {
-                NS_LOG_WARN("Switch(" << m_switch_id << "): No queue registered for port " << outPort1);
+                // If this port's queue is shorter, it's our new best choice
+                if (currentQLen < minQLen) {
+                    minQLen = currentQLen;
+                    chosenOutPort = currentOutPort;
+                }
             }
-            
-            if (m_outputQueues.count(outPort2)) {
-                qLen2 = m_outputQueues[outPort2]->GetCurrentSize().GetValue();
-            } else {
-                NS_LOG_WARN("Switch(" << m_switch_id << "): No queue registered for port " << outPort2);
-            }
-
-            // Choose the port with the lesser queue length
-            if (qLen1 <= qLen2) {
-                chosenOutPort = outPort1;
-            } else {
-                chosenOutPort = outPort2;
-            }
+            // After the loop, chosenOutPort holds the port with the minimum queue length
         }
         
         // d. Store this new decision in the tracker
@@ -321,8 +315,6 @@ void CustomizedLoadBalancing::RouteInput(Ptr<Packet> p, CustomHeader ch) {
     // 4. Send the packet
     DoSwitchSend(p, ch, chosenOutPort, ch.udp.pg);
     return;
-    
-    // --- END: MODIFIED FLOWLET + JSQ LOGIC ---
 }
 
 }  // namespace ns3

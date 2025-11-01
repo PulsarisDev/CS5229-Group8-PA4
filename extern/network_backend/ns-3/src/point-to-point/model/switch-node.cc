@@ -189,7 +189,7 @@ void SwitchNode::RegisterDeviceQueues(){
             // GetQueue() returns a Ptr<BEgressQueue>
             // This is compatible with Ptr<QueueBase>
             m_mmu->m_customizedLoadBalancing.AddQueue(outPort, qbbDev->GetQueue());
-            m_mmu->m_ecmpLoadBalancing.AddQueue(outPort, qbbDev->GetQueue());
+            // m_mmu->m_ecmpLoadBalancing.AddQueue(outPort, qbbDev->GetQueue());
         }
     }
 }

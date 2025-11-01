@@ -119,10 +119,9 @@ public:
   bool Attach (Ptr<QbbChannel> ch);
 
    virtual Ptr<Channel> GetChannel (void) const;
-   Ptr<BEgressQueue> GetQueue();
 
    void SetQueue (Ptr<BEgressQueue> q);
-   Ptr<BEgressQueue> GetQueue ();
+   Ptr<BEgressQueue> GetQueue() const;
    virtual bool IsQbb(void) const;
    void NewQp(Ptr<RdmaQueuePair> qp);
    void ReassignedQp(Ptr<RdmaQueuePair> qp);

@@ -11,18 +11,18 @@ MEMORY="${SCRIPT_DIR:?}"/../../inputs/remote_memory/analytical/no_memory_expansi
 # for quick test, you can comment out some workloads, 
 # but for evaluation, please do comprehensive tests for convincing results
 WORKLOADS=( \
-  ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_8mb_1pass/allreduce" \
+  # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_8mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_16mb_1pass/allreduce" \
-  # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_32mb_1pass/allreduce" \
+  ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_32mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_64mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_128mb_1pass/allreduce" \
   # ${SCRIPT_DIR:?}"/../../inputs/workload/microbenchmark_allreduce/allreduce128_2d_256mb_1pass/allreduce" \
 )
 
 WORKLOAD_NAMES=( \
-  "allreduce_2d_1pass_8mb_128nodes" \
+  # "allreduce_2d_1pass_8mb_128nodes" \
   # "allreduce_2d_1pass_16mb_128nodes" \
-  # "allreduce_2d_1pass_32mb_128nodes" \
+  "allreduce_2d_1pass_32mb_128nodes" \
   # "allreduce_2d_1pass_64mb_128nodes" \
   # "allreduce_2d_1pass_128mb_128nodes" \
   # "allreduce_2d_1pass_256mb_128nodes" \
@@ -55,12 +55,12 @@ LOGICAL_TOPO_NAMES=( \
 # The network config for this test, do not change
 # If you want to test different network configs, please edit the "solution" config file
 NETWORKS=( \
-  "${NS3_DIR:?}"/scratch/config/spine_leaf_128_host_100g/config_spine_leaf_4_4_128_baseline.txt \
+  # "${NS3_DIR:?}"/scratch/config/spine_leaf_128_host_100g/config_spine_leaf_4_4_128_baseline.txt \
   "${NS3_DIR:?}"/scratch/config/spine_leaf_128_host_100g/config_spine_leaf_4_4_128_solution.txt \
 )
 
 NETWORK_CONFIG_NAMES=( \
-  "4_4_128_baseline" \
+  # "4_4_128_baseline" \
   "4_4_128_solution" \
 )
 
