@@ -40,7 +40,7 @@ CustomizedLoadBalancing::CustomizedLoadBalancing() {
     m_isToR = false;
     m_switch_id = (uint32_t)-1;
 
-    m_flowletTimeout = Time(12000);
+    m_flowletTimeout = Time(42000);
     m_rng.seed(std::chrono::steady_clock::now().time_since_epoch().count());
 }
 
